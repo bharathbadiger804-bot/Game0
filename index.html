@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrow Master Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+  overflow:hidden;
+}h1{ position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:24px; letter-spacing:1px; }
+
+.score{ position:absolute; top:50px; left:50%; transform:translateX(-50%); font-size:18px; opacity:0.8; }
+
+svg{ width:100%; height:100vh; }
+
+#target{ cursor:pointer; }
+
+button{ position:absolute; bottom:20px; left:50%; transform:translateX(-50%); padding:10px 20px; border:none; border-radius:20px; background:#ff7b00; color:white; font-weight:600; cursor:pointer; box-shadow:0 5px 15px rgba(0,0,0,0.3); }
+
+button:hover{ background:#ff9500; } </style>
+
+</head>
+<body><h1>🎯 Arrow Master</h1>
+<div class="score">Score: <span id="score">0</span></div><svg id="game" viewBox="0 0 1000 400"><defs>
+<g id="arrow">
+  <line x2="60" stroke="#ccc" stroke-width="2" />
+  <polygon fill="#ccc" points="64 0 58 2 56 0 58 -2" />
+</g>
+</defs><circle id="target" cx="900" cy="250" r="30" fill="#ff3c3c"/><g id="bow">
+  <line x1="100" y1="200" x2="100" y2="300" stroke="#fff"/>
+</g><g id="arrowHolder">
+  <use href="#arrow" x="100" y="250" id="mainArrow"/>
+</g></svg><button onclick="resetGame()">Restart Game</button>
+
+<script>
+let score = 0;
+let pivot = {x:100, y:250};
+let shooting = false;
+
+const arrow = document.getElementById("mainArrow");
+const scoreEl = document.getElementById("score");
+
+window.addEventListener("mousedown", startAim);
+window.addEventListener("mouseup", shoot);
+window.addEventListener("mousemove", aim);
+
+function startAim(){
+  shooting = true;
+}
+
+function aim(e){
+  if(!shooting) return;
+  let angle = Math.atan2(e.clientY - pivot.y, e.clientX - pivot.x);
+  gsap.set(arrow, {
+    rotation: angle * 180/Math.PI,
+    transformOrigin: "0% 50%"
+  });
+}
+
+function shoot(){
+  if(!shooting) return;
+  shooting = false;
+
+  let angle = arrow._gsap.rotation
